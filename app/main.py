@@ -1,13 +1,16 @@
 import sqlite3
 from contextlib import asynccontextmanager
 from datetime import date, datetime
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Response, status
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, field_validator
 
 from app import db
 
 NOT_FOUND_DETAIL = "任务不存在"
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
 
 @asynccontextmanager
@@ -126,3 +129,7 @@ def delete_task(id: int):
         if cursor.rowcount == 0:
             raise HTTPException(status_code=404, detail=NOT_FOUND_DETAIL)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# Keep the API routes above this mount: "/" serves the static page and assets.
+app.mount("/", StaticFiles(directory=WEB_DIR, html=True), name="web")

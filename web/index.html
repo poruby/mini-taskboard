@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4efe4">
+  <meta name="description" content="小步任务板：写下任务，完成后勾选，不再需要就删除。">
+  <title>小步任务板</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <main id="main" class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <a class="brand-link" href="/" aria-label="小步任务板首页">
+            <span class="brand-mark" aria-hidden="true">✓</span>
+          </a>
+          <div class="brand-copy">
+            <p class="eyebrow">ONE SMALL STEP</p>
+            <h1 class="brand-name">小步任务板</h1>
+          </div>
+        </div>
+        <p class="demo-pill" role="note">
+          <span class="demo-dot" aria-hidden="true"></span>
+          无登录演示，请勿填写隐私信息
+        </p>
+      </div>
+      <div class="hero-copy-row">
+        <p class="hero-copy">把今天的小事写下来，做完一件，划掉一件。</p>
+        <p class="hero-note">数据保存在 SQLite · 刷新不丢</p>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="任务统计">
+      <article class="stat-card stat-all">
+        <span class="stat-label">全部</span>
+        <strong class="stat-number" id="count-all">0</strong>
+      </article>
+      <article class="stat-card stat-open">
+        <span class="stat-label">未完成</span>
+        <strong class="stat-number" id="count-open">0</strong>
+      </article>
+      <article class="stat-card stat-done">
+        <span class="stat-label">已完成</span>
+        <strong class="stat-number" id="count-done">0</strong>
+      </article>
+    </section>
+
+    <section class="composer panel" aria-labelledby="add-title">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">ADD A TASK</p>
+          <h2 id="add-title">记一件小事</h2>
+        </div>
+        <span class="key-hint">标题 1–80 字</span>
+      </div>
+
+      <form id="task-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="title">任务标题</label>
+            <input
+              id="title"
+              name="title"
+              type="text"
+              autocomplete="off"
+              placeholder="例如：交水费"
+              aria-describedby="form-error"
+            >
+          </div>
+          <div class="field">
+            <label for="due-date">截止日期 <span class="optional">可选</span></label>
+            <input id="due-date" name="due_date" type="date">
+          </div>
+          <button class="primary-button" id="add-button" type="submit">
+            <span class="button-icon" aria-hidden="true">+</span>
+            <span class="button-label">添加任务</span>
+          </button>
+        </div>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section class="list-section" aria-labelledby="list-title">
+      <div class="list-head">
+        <div>
+          <p class="kicker">THE LIST</p>
+          <h2 id="list-title">我的任务</h2>
+        </div>
+        <div class="filters" role="group" aria-label="按状态筛选">
+          <button class="filter is-active" type="button" data-filter="all" aria-pressed="true" aria-controls="task-list">全部</button>
+          <button class="filter" type="button" data-filter="open" aria-pressed="false" aria-controls="task-list">未完成</button>
+          <button class="filter" type="button" data-filter="done" aria-pressed="false" aria-controls="task-list">已完成</button>
+        </div>
+      </div>
+
+      <div class="state-panel loading-panel" id="loading-state" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>正在加载任务…</span>
+      </div>
+
+      <div class="state-panel error-panel" id="error-state" hidden>
+        <span class="error-mark" aria-hidden="true">!</span>
+        <p class="state-title">暂时没连上服务</p>
+        <p class="state-text" id="error-message">请确认服务已启动，然后再试一次。</p>
+        <button class="secondary-button" id="retry-button" type="button">重试</button>
+      </div>
+
+      <div class="state-panel empty-panel" id="empty-state" hidden>
+        <span class="empty-mark" aria-hidden="true">＋</span>
+        <p class="state-title" id="empty-title">还没有任务</p>
+        <p class="state-text" id="empty-text">写下第一条小事，开始吧。</p>
+      </div>
+
+      <ul class="task-list" id="task-list" hidden></ul>
+    </section>
+
+    <footer class="page-footer">
+      <span>小步任务板 · 演示项目</span>
+      <span>标题 1–80 字 · 日期可空 · 删除前确认</span>
+    </footer>
+
+    <noscript>
+      <p class="noscript">这个页面需要 JavaScript 才能加载任务，请在浏览器中启用 JavaScript。</p>
+    </noscript>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
