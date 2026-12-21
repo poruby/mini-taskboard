@@ -165,3 +165,35 @@ def test_sql_injection_title_is_stored_as_text(client):
     second = create_task(client, title="表还在")
     assert second.status_code == 201
     assert len(client.get("/api/tasks").json()) == 2
+
+
+@pytest.mark.parametrize(
+    "due_date",
+    [
+        "2026-12-20T00:00:00",
+        0,
+        "1766188800",
+        True,
+    ],
+)
+def test_create_rejects_non_date_due_date_values(client, due_date):
+    response = client.post(
+        "/api/tasks",
+        json={"title": "严格日期测试", "due_date": due_date},
+    )
+    assert response.status_code == 422
+    assert client.get("/api/tasks").json() == []
+
+
+def test_create_rejects_numeric_title(client):
+    response = client.post("/api/tasks", json={"title": 123})
+    assert response.status_code == 422
+    assert client.get("/api/tasks").json() == []
+
+
+@pytest.mark.parametrize("done", [1, 0, "true", "false", None])
+def test_patch_requires_strict_boolean_done(client, done):
+    task = create_task(client).json()
+    response = client.patch(f"/api/tasks/{task['id']}", json={"done": done})
+    assert response.status_code == 422
+    assert client.get("/api/tasks").json()[0]["done"] is False

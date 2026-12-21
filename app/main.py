@@ -1,3 +1,4 @@
+import re
 import sqlite3
 from contextlib import asynccontextmanager
 from datetime import date, datetime
@@ -5,7 +6,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Response, status
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, StrictBool, field_validator
 
 from app import db
 
@@ -42,11 +43,23 @@ class TaskCreate(BaseModel):
             raise ValueError("标题去掉首尾空格后必须是 1–80 字")
         return value
 
+    @field_validator("due_date", mode="before")
+    @classmethod
+    def validate_due_date(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            raise ValueError("截止日期必须是 YYYY-MM-DD 格式的字符串")
+        try:
+            return date.fromisoformat(value)
+        except ValueError as exc:
+            raise ValueError("截止日期不是有效日期") from exc
+
 
 class TaskUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    done: bool
+    done: StrictBool
 
 
 class TaskOut(BaseModel):
