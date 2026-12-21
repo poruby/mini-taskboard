@@ -29,9 +29,9 @@
 
 ## Day 5｜中间件与容器化
 
-- 今天做出来的东西：
-- 卡住和解决：
-- 我学到的一句话：
+- 今天做出来的东西：Dockerfile、.dockerignore、compose.yaml（api + gateway + task_data 卷）、infra/nginx.conf；本机 Nginx 1.30.9 在 8080 托管页面、转发 `/api/`、加安全头并触发 429 限流。
+- 卡住和解决：本机没有 Docker/WSL，容器版未能实际运行，于是保留容器配置并用官方 Nginx 做等价验证；Nginx 的 Windows 版不支持中文路径，用临时 `S:` 盘映射解决。
+- 我学到的一句话：中间件不是服务越多越好；一个入口收住静态页面、转发、限流和安全头，后端只负责内部接口。
 
 ## Day 6｜独立验证与修复
 

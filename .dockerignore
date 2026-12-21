@@ -1,0 +1,17 @@
+.git
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+pytest-of-*
+data
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+tmp
+tests
+docs
+agents
+README.md
